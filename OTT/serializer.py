@@ -1,9 +1,6 @@
 from rest_framework import serializers
 from . import models
 from django.contrib.auth.models import User
-from django.contrib.auth.hashers import make_password
-from django.http import HttpResponse
-from rest_framework.renderers import JSONRenderer
 from django.contrib.auth import authenticate
 from datetime import datetime
 

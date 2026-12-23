@@ -1,9 +1,7 @@
 from django.urls import path
 from OTT import views
 from OTT.views import RegisterAPIView, ChangePasswordView
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView, )
+from rest_framework_simplejwt.views import TokenRefreshView
 from django.conf.urls.static import static
 from django.conf import settings
 
@@ -26,7 +24,6 @@ urlpatterns = [
     path('api/app_customer_list/', views.app_customer_list, name='app_customer_list'),
     
     path('api/customer_list/', views.customer_list, name='customer_list'),
-    path('api/customer_details/', views.customer_details, name='customer_details'),
     path('api/verify_user/',views.verify_user, name='verify_user'),
     path('api/role_list/',views.role_list, name='role_list'),
     
