@@ -7,3 +7,4 @@ __pycache__/
 run_python.config.js
 ecosystem.config.js
 try_server.config.js
+db.sqlite3
