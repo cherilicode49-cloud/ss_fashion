@@ -1,0 +1,9 @@
+MyOTT/settings.py
+media/
+migrations/
+static/
+__pycache__/
+*.py[cod]
+run_python.config.js
+ecosystem.config.js
+try_server.config.js
