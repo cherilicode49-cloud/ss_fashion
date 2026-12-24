@@ -115,9 +115,15 @@ def product_sale_create(request):
     total_igst = python_data.get('total_igst', None)
     amount_before_tax = python_data.get('amount_before_tax')
     grand_total = python_data.get('grand_total')
-    invoice = python_data.get('invoice')
-    
-    
+    invoice = str(python_data.get('invoice') or '').strip()
+
+    if invoice and models.ProductBill.objects.filter(invoice__iexact=invoice).exists():
+        return JsonResponse({
+            'statuscode': 400,
+            'status': 'Failed',
+            'message': 'This bill number is already generated, try with other.',
+        }, status=400)
+
     bill_create = models.ProductBill.objects.create(
         customer_id = customer, 
         invoice = invoice,
@@ -199,8 +205,18 @@ def product_sale_update(request):
     
     
     bill_create = models.ProductBill.objects.get(id = id)
+    new_invoice = python_data.get('invoice', bill_create.invoice)
+    new_invoice_clean = str(new_invoice).strip() if new_invoice is not None else None
+    if new_invoice_clean and models.ProductBill.objects.filter(invoice__iexact=new_invoice_clean).exclude(id=bill_create.id).exists():
+        return JsonResponse({
+            'statuscode': 400,
+            'status': 'Failed',
+            'message': 'This bill number is already generated, try with other.',
+        }, status=400)
+
     bill_create.date = python_data.get('date', bill_create.date)
-    bill_create.invoice = python_data.get('invoice', bill_create.invoice)
+    bill_create.invoice = new_invoice_clean
+    invoice = new_invoice_clean
     
     bill_create.review = python_data.get('review', bill_create.review)
     bill_create.total_sgst = python_data.get('total_sgst', bill_create.total_sgst)

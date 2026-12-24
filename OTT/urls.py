@@ -74,6 +74,28 @@ urlpatterns = [
     path('api/sales_dashboard/', views.sales_dashboard, name='sales_dashboard'),
     path('api/dashboard_count/', views.dashboard_count, name='dashboard_count'),
     path('api/customer_statement/', views.customer_statement, name='customer_statement'),
+
+    ## Ruff Bills
+    path('ruff-bills', views.ruff_bill_list_create, name='ruff_bill_list_create_no_slash'),
+    path('ruff-bills/', views.ruff_bill_list_create, name='ruff_bill_list_create'),
+    path('ruff-bills/customers', views.ruff_bill_customer_dropdown, name='ruff_bill_customer_dropdown_no_slash'),
+    path('ruff-bills/customers/', views.ruff_bill_customer_dropdown, name='ruff_bill_customer_dropdown'),
+    path('ruff-bills/products', views.ruff_bill_product_dropdown, name='ruff_bill_product_dropdown_no_slash'),
+    path('ruff-bills/products/', views.ruff_bill_product_dropdown, name='ruff_bill_product_dropdown'),
+    path('ruff-bills/calculate', views.ruff_bill_calculate, name='ruff_bill_calculate_no_slash'),
+    path('ruff-bills/calculate/', views.ruff_bill_calculate, name='ruff_bill_calculate'),
+    path('ruff-bills/<str:bill_id>', views.ruff_bill_detail_update, name='ruff_bill_detail_update_no_slash'),
+    path('ruff-bills/<str:bill_id>/', views.ruff_bill_detail_update, name='ruff_bill_detail_update'),
+    path('api/ruff-bills', views.ruff_bill_list_create, name='api_ruff_bill_list_create_no_slash'),
+    path('api/ruff-bills/', views.ruff_bill_list_create, name='api_ruff_bill_list_create'),
+    path('api/ruff-bills/customers', views.ruff_bill_customer_dropdown, name='api_ruff_bill_customer_dropdown_no_slash'),
+    path('api/ruff-bills/customers/', views.ruff_bill_customer_dropdown, name='api_ruff_bill_customer_dropdown'),
+    path('api/ruff-bills/products', views.ruff_bill_product_dropdown, name='api_ruff_bill_product_dropdown_no_slash'),
+    path('api/ruff-bills/products/', views.ruff_bill_product_dropdown, name='api_ruff_bill_product_dropdown'),
+    path('api/ruff-bills/calculate', views.ruff_bill_calculate, name='api_ruff_bill_calculate_no_slash'),
+    path('api/ruff-bills/calculate/', views.ruff_bill_calculate, name='api_ruff_bill_calculate'),
+    path('api/ruff-bills/<str:bill_id>', views.ruff_bill_detail_update, name='api_ruff_bill_detail_update_no_slash'),
+    path('api/ruff-bills/<str:bill_id>/', views.ruff_bill_detail_update, name='api_ruff_bill_detail_update'),
     
 
 

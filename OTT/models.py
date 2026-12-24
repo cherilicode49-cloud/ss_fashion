@@ -211,3 +211,29 @@ class dailyRevenueDate(models.Model):
     
     def __str__(self):
         return "%s" % self.id
+
+
+class RuffBill(models.Model):
+    customer = models.ForeignKey(Customer, related_name='ruff_bills', on_delete=models.CASCADE)
+    invoice_no = models.CharField(max_length=50)
+    date = models.DateField()
+    sub_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=18)
+    gst_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    grand_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.invoice_no} ({self.id})"
+
+
+class RuffBillItem(models.Model):
+    ruff_bill = models.ForeignKey(RuffBill, related_name='items', on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, related_name='ruff_bill_items', on_delete=models.CASCADE, db_constraint=False)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2)
+    rate = models.DecimalField(max_digits=12, decimal_places=2)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.ruff_bill_id} - {self.product_id}"

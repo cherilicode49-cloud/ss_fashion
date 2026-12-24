@@ -8,6 +8,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
+from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import permissions, status, views
@@ -49,8 +50,27 @@ from OTT.views.common import (
 @csrf_exempt
 def app_customer_list(request):
     if (request.method == "POST"):
+        search = (request.GET.get('search') or '').strip()
+        if not search:
+            if request.content_type == 'application/json':
+                try:
+                    payload = _parse_json_body(request)
+                    if isinstance(payload, dict):
+                        search = str(payload.get('search') or '').strip()
+                except Exception:
+                    search = ''
+            else:
+                search = (request.POST.get('search') or '').strip()
 
         user_list = models.Customer.objects.all().order_by('-id')
+        if search:
+            user_list = user_list.filter(
+                Q(name__icontains=search)
+                | Q(mobileNumber__icontains=search)
+                | Q(email__icontains=search)
+                | Q(GST__icontains=search)
+                | Q(city__icontains=search)
+            )
         list_final_data = []
         for user in user_list:
             serializer = CustomerSerializer(user).data

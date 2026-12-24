@@ -50,6 +50,13 @@ from OTT.views.dashboard import (
     decimal_value,
     customer_statement,
 )
+from OTT.views.ruff_bills import (
+    ruff_bill_list_create,
+    ruff_bill_detail_update,
+    ruff_bill_customer_dropdown,
+    ruff_bill_product_dropdown,
+    ruff_bill_calculate,
+)
 
 __all__ = [
     "LoginView",
@@ -93,4 +100,9 @@ __all__ = [
     "dashboard_count",
     "decimal_value",
     "customer_statement",
+    "ruff_bill_list_create",
+    "ruff_bill_detail_update",
+    "ruff_bill_customer_dropdown",
+    "ruff_bill_product_dropdown",
+    "ruff_bill_calculate",
 ]

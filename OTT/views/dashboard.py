@@ -230,6 +230,7 @@ def dashboard_count(request):
     total_parties = models.Customer.objects.count()
     total_products = models.Product.objects.count()
     total_sales = models.ProductBill.objects.count()
+    total_ruff_bills = models.RuffBill.objects.count()
     daily_sales = models.ProductBill.objects.filter(
         created_at__date=date.today()
     ).count()
@@ -240,6 +241,7 @@ def dashboard_count(request):
         "total_parties": total_parties,
         "total_products": total_products,
         "total_sales": total_sales,
+        "total_ruff_bills": total_ruff_bills,
         "daily_sales": daily_sales
     }
     return _json_response(response_data)
