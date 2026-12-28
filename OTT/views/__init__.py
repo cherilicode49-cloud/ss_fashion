@@ -56,6 +56,12 @@ from OTT.views.ruff_bills import (
     ruff_bill_customer_dropdown,
     ruff_bill_product_dropdown,
     ruff_bill_calculate,
+    ruff_bill_product_create,
+    ruff_bill_product_update,
+    all_ruff_bill_product_list,
+    ruff_bill_product_detail,
+    ruff_bill_product_delete,
+    search_ruff_bill_product,
 )
 
 __all__ = [
@@ -105,4 +111,10 @@ __all__ = [
     "ruff_bill_customer_dropdown",
     "ruff_bill_product_dropdown",
     "ruff_bill_calculate",
+    "ruff_bill_product_create",
+    "ruff_bill_product_update",
+    "all_ruff_bill_product_list",
+    "ruff_bill_product_detail",
+    "ruff_bill_product_delete",
+    "search_ruff_bill_product",
 ]

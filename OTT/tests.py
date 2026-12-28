@@ -73,7 +73,7 @@ class RuffBillApiTests(TestCase):
             email='patel.garments@example.com',
             address='12, CG Road, Navrangpura, Ahmedabad - 380009',
         )
-        self.product = models.Product.objects.create(
+        self.product = models.RuffBillProduct.objects.create(
             product_name='Cotton Kurti Set (L)',
             selling_price='450',
         )
@@ -98,7 +98,7 @@ class RuffBillApiTests(TestCase):
         }])
 
     def test_ruff_bill_product_dropdown_search_filter(self):
-        second_product = models.Product.objects.create(
+        second_product = models.RuffBillProduct.objects.create(
             product_name='Silk Saree',
             selling_price='1200',
         )
@@ -169,6 +169,8 @@ class RuffBillApiTests(TestCase):
         self.assertEqual(create_resp.status_code, 201)
         created = create_resp.json()
         bill_id = created['id']
+        self.assertEqual(created['productId'], str(self.product.id))
+        self.assertEqual(created['productName'], 'Cotton Kurti Set (L)')
         self.assertEqual(created['subTotal'], 9000)
         self.assertEqual(created['gstRate'], 18)
         self.assertEqual(created['gstAmount'], 1620)
@@ -302,6 +304,82 @@ class RuffBillApiTests(TestCase):
         )
         self.assertEqual(own_update_resp.status_code, 200)
 
+    def test_ruff_bill_product_crud_apis(self):
+        create_resp = self.client.post('/api/ruff_bill_product_create/', {
+            'product_name': 'Ruff Linen Shirt',
+            'selling_price': '750',
+            'purchase_price': '500',
+            'gst_rate': '12',
+            'HSN': '6205',
+            'unit_of_measure': 'Pcs',
+        })
+        self.assertEqual(create_resp.status_code, 200)
+        created_data = create_resp.json()
+        self.assertEqual(created_data['statuscode'], 200)
+        prod_id = created_data['data']['id']
+
+        dup_resp = self.client.post('/api/ruff_bill_product_create/', {
+            'product_name': 'ruff linen shirt',
+            'selling_price': '750',
+        })
+        self.assertEqual(dup_resp.json()['statuscode'], 406)
+
+        list_resp = self.client.get('/api/all_ruff_bill_product_list/', {'search': 'linen'})
+        self.assertEqual(list_resp.status_code, 200)
+        self.assertEqual(len(list_resp.json()['data']), 1)
+
+        search_resp = self.client.post(
+            '/api/search_ruff_bill_product/',
+            data=json.dumps({'search': 'linen'}),
+            content_type='application/json',
+        )
+        self.assertEqual(search_resp.status_code, 200)
+        self.assertEqual(len(search_resp.json()['data']), 1)
+
+        detail_resp = self.client.post(
+            '/api/ruff_bill_product_detail/',
+            data=json.dumps({'id': prod_id}),
+            content_type='application/json',
+        )
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertEqual(detail_resp.json()['data']['product_name'], 'Ruff Linen Shirt')
+
+        cat = models.Category.objects.create(category_name='BRICKS')
+        update_resp = self.client.post('/api/ruff_bill_product_update/', {
+            'id': str(prod_id),
+            'product_name': 'Ruff Linen Shirt Updated',
+            'product_category': 'BRICKS',
+            'selling_price': '820',
+        })
+        self.assertEqual(update_resp.status_code, 200)
+        self.assertEqual(update_resp.json()['statuscode'], 200)
+        self.assertEqual(update_resp.json()['data']['selling_price'], '820')
+        self.assertEqual(update_resp.json()['data']['product_category']['id'], cat.id)
+
+        delete_resp = self.client.post(
+            '/api/ruff_bill_product_delete/',
+            data=json.dumps({'id': prod_id}),
+            content_type='application/json',
+        )
+        self.assertEqual(delete_resp.status_code, 200)
+        self.assertFalse(models.RuffBillProduct.objects.filter(id=prod_id).exists())
+
+    def test_customer_allows_duplicate_mobile_number(self):
+        create_resp = self.client.post('/api/customer_create/', {
+            'name': 'Duplicate Phone Customer',
+            'mobileNumber': self.customer.mobileNumber,
+        })
+        self.assertEqual(create_resp.status_code, 200)
+        self.assertEqual(create_resp.json()['statuscode'], 200)
+
+        second_customer = models.Customer.objects.get(name='Duplicate Phone Customer')
+        update_resp = self.client.post('/api/customer_update/', {
+            'id': str(second_customer.id),
+            'mobileNumber': self.customer.mobileNumber,
+        })
+        self.assertEqual(update_resp.status_code, 200)
+        self.assertEqual(update_resp.json()['statuscode'], 200)
+
     def test_duplicate_bill_number_rejected_for_sales_bill(self):
         first_resp = self.client.post('/api/product_sale_create/', {
             'customer': str(self.customer.id),
@@ -352,6 +430,82 @@ class RuffBillApiTests(TestCase):
             'grand_total': '450',
         })
         self.assertEqual(own_update_resp.status_code, 200)
+
+    def test_ruff_bill_product_crud_apis(self):
+        create_resp = self.client.post('/api/ruff_bill_product_create/', {
+            'product_name': 'Ruff Linen Shirt',
+            'selling_price': '750',
+            'purchase_price': '500',
+            'gst_rate': '12',
+            'HSN': '6205',
+            'unit_of_measure': 'Pcs',
+        })
+        self.assertEqual(create_resp.status_code, 200)
+        created_data = create_resp.json()
+        self.assertEqual(created_data['statuscode'], 200)
+        prod_id = created_data['data']['id']
+
+        dup_resp = self.client.post('/api/ruff_bill_product_create/', {
+            'product_name': 'ruff linen shirt',
+            'selling_price': '750',
+        })
+        self.assertEqual(dup_resp.json()['statuscode'], 406)
+
+        list_resp = self.client.get('/api/all_ruff_bill_product_list/', {'search': 'linen'})
+        self.assertEqual(list_resp.status_code, 200)
+        self.assertEqual(len(list_resp.json()['data']), 1)
+
+        search_resp = self.client.post(
+            '/api/search_ruff_bill_product/',
+            data=json.dumps({'search': 'linen'}),
+            content_type='application/json',
+        )
+        self.assertEqual(search_resp.status_code, 200)
+        self.assertEqual(len(search_resp.json()['data']), 1)
+
+        detail_resp = self.client.post(
+            '/api/ruff_bill_product_detail/',
+            data=json.dumps({'id': prod_id}),
+            content_type='application/json',
+        )
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertEqual(detail_resp.json()['data']['product_name'], 'Ruff Linen Shirt')
+
+        cat = models.Category.objects.create(category_name='BRICKS')
+        update_resp = self.client.post('/api/ruff_bill_product_update/', {
+            'id': str(prod_id),
+            'product_name': 'Ruff Linen Shirt Updated',
+            'product_category': 'BRICKS',
+            'selling_price': '820',
+        })
+        self.assertEqual(update_resp.status_code, 200)
+        self.assertEqual(update_resp.json()['statuscode'], 200)
+        self.assertEqual(update_resp.json()['data']['selling_price'], '820')
+        self.assertEqual(update_resp.json()['data']['product_category']['id'], cat.id)
+
+        delete_resp = self.client.post(
+            '/api/ruff_bill_product_delete/',
+            data=json.dumps({'id': prod_id}),
+            content_type='application/json',
+        )
+        self.assertEqual(delete_resp.status_code, 200)
+        self.assertFalse(models.RuffBillProduct.objects.filter(id=prod_id).exists())
+
+    def test_customer_allows_duplicate_mobile_number(self):
+        create_resp = self.client.post('/api/customer_create/', {
+            'name': 'Duplicate Phone Customer',
+            'mobileNumber': self.customer.mobileNumber,
+        })
+        self.assertEqual(create_resp.status_code, 200)
+        self.assertEqual(create_resp.json()['statuscode'], 200)
+
+        second_customer = models.Customer.objects.get(name='Duplicate Phone Customer')
+        update_resp = self.client.post('/api/customer_update/', {
+            'id': str(second_customer.id),
+            'mobileNumber': self.customer.mobileNumber,
+        })
+        self.assertEqual(update_resp.status_code, 200)
+        self.assertEqual(update_resp.json()['statuscode'], 200)
 
 
 class SwaggerTests(SimpleTestCase):

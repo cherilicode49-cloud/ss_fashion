@@ -96,6 +96,14 @@ urlpatterns = [
     path('api/ruff-bills/calculate/', views.ruff_bill_calculate, name='api_ruff_bill_calculate'),
     path('api/ruff-bills/<str:bill_id>', views.ruff_bill_detail_update, name='api_ruff_bill_detail_update_no_slash'),
     path('api/ruff-bills/<str:bill_id>/', views.ruff_bill_detail_update, name='api_ruff_bill_detail_update'),
+
+    ## Ruff Bill Products
+    path('api/ruff_bill_product_create/', views.ruff_bill_product_create, name='ruff_bill_product_create'),
+    path('api/ruff_bill_product_update/', views.ruff_bill_product_update, name='ruff_bill_product_update'),
+    path('api/all_ruff_bill_product_list/', views.all_ruff_bill_product_list, name='all_ruff_bill_product_list'),
+    path('api/ruff_bill_product_detail/', views.ruff_bill_product_detail, name='ruff_bill_product_detail'),
+    path('api/ruff_bill_product_delete/', views.ruff_bill_product_delete, name='ruff_bill_product_delete'),
+    path('api/search_ruff_bill_product/', views.search_ruff_bill_product, name='search_ruff_bill_product'),
     
 
 

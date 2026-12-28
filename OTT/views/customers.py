@@ -206,24 +206,6 @@ def customer_create(request):
                 }, status=400)
 
         # ==========================================
-        # CHECK DUPLICATE MOBILE
-        # Only check if mobile number is provided
-        # ==========================================
-
-        if mobileNumber:
-
-            check_mobile = models.Customer.objects.filter(
-                mobileNumber=mobileNumber
-            ).exists()
-
-            if check_mobile:
-                return JsonResponse({
-                    'message': 'Customer with this mobile number is Already Exist.',
-                    'statuscode': 400,
-                    'status': 'Failed'
-                }, status=400)
-
-        # ==========================================
         # SERIALIZER DATA
         # ==========================================
 
@@ -479,33 +461,6 @@ def customer_update(request):
                 if email_exists:
                     return JsonResponse({
                         'message': 'Customer with this email is Already Exist.',
-                        'statuscode': 400,
-                        'status': 'Failed'
-                    }, status=400)
-
-        # ==========================================
-        # DUPLICATE MOBILE CHECK
-        # ==========================================
-
-        if 'mobileNumber' in request.POST:
-
-            mobileNumber = request.POST.get(
-                'mobileNumber'
-            )
-
-            if mobileNumber:
-                mobileNumber = mobileNumber.strip()
-                mobileNumber = mobileNumber.replace(' ', '')
-
-                mobile_exists = models.Customer.objects.filter(
-                    mobileNumber=mobileNumber
-                ).exclude(
-                    id=customer.id
-                ).exists()
-
-                if mobile_exists:
-                    return JsonResponse({
-                        'message': 'Customer with this mobile number is Already Exist.',
                         'statuscode': 400,
                         'status': 'Failed'
                     }, status=400)

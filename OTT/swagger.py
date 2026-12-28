@@ -47,6 +47,7 @@ def _form_params(fields):
 _RUFF_BILL_BODY = _json_body_param(
     {
         'customerId': (openapi.TYPE_STRING, 'Customer ID (e.g. "1")'),
+        'productId': (openapi.TYPE_STRING, 'Optional RuffBillProduct ID (defaults to first item product)'),
         'invoiceNo': (openapi.TYPE_STRING, 'Invoice number (e.g. "RB-001")'),
         'date': (openapi.TYPE_STRING, 'Date in YYYY-MM-DD format'),
         'items': openapi.Schema(
@@ -384,13 +385,76 @@ VIEW_SWAGGER_SPECS = {
             'items': _RUFF_BILL_BODY.schema.properties['items'],
         }, required=['items'])],
     },
+    'ruff_bill_product_create': {
+        'methods': ['post'],
+        'tags': ['Ruff Bills'],
+        'post_params': _form_params([
+            ('product_name', openapi.TYPE_STRING, True, 'Ruff bill product name'),
+            ('product_category', openapi.TYPE_STRING, False, 'Category ID'),
+            ('HSN', openapi.TYPE_STRING, False, 'HSN code'),
+            ('gst_rate', openapi.TYPE_STRING, False, 'GST rate'),
+            ('selling_price', openapi.TYPE_STRING, False, 'Selling price'),
+            ('purchase_price', openapi.TYPE_STRING, False, 'Purchase price'),
+            ('unit_of_measure', openapi.TYPE_STRING, False, 'Unit of measure'),
+            ('status', openapi.TYPE_STRING, False, 'Status'),
+            ('image', openapi.TYPE_FILE, False, 'Product image'),
+        ]),
+    },
+    'ruff_bill_product_update': {
+        'methods': ['post'],
+        'tags': ['Ruff Bills'],
+        'post_params': _form_params([
+            ('id', openapi.TYPE_STRING, True, 'Ruff bill product ID'),
+            ('product_name', openapi.TYPE_STRING, False, 'Ruff bill product name'),
+            ('product_category', openapi.TYPE_STRING, False, 'Category ID'),
+            ('HSN', openapi.TYPE_STRING, False, 'HSN code'),
+            ('gst_rate', openapi.TYPE_STRING, False, 'GST rate'),
+            ('selling_price', openapi.TYPE_STRING, False, 'Selling price'),
+            ('purchase_price', openapi.TYPE_STRING, False, 'Purchase price'),
+            ('unit_of_measure', openapi.TYPE_STRING, False, 'Unit of measure'),
+            ('status', openapi.TYPE_STRING, False, 'Status'),
+            ('image', openapi.TYPE_FILE, False, 'Product image'),
+        ]),
+    },
+    'all_ruff_bill_product_list': {
+        'methods': ['get', 'post'],
+        'tags': ['Ruff Bills'],
+        'get_params': [
+            openapi.Parameter('search', openapi.IN_QUERY, type=openapi.TYPE_STRING, description='Filter by product_name'),
+        ],
+        'post_params': [_json_body_param({'search': (openapi.TYPE_STRING, 'Filter by product_name')})],
+    },
+    'ruff_bill_product_detail': {
+        'methods': ['get', 'post'],
+        'tags': ['Ruff Bills'],
+        'get_params': [
+            openapi.Parameter('id', openapi.IN_QUERY, type=openapi.TYPE_STRING, required=True, description='Ruff bill product ID'),
+        ],
+        'post_params': [_json_body_param({'id': (openapi.TYPE_STRING, 'Ruff bill product ID')}, required=['id'])],
+    },
+    'ruff_bill_product_delete': {
+        'methods': ['post', 'delete'],
+        'tags': ['Ruff Bills'],
+        'post_params': [_json_body_param({'id': (openapi.TYPE_STRING, 'Ruff bill product ID')}, required=['id'])],
+        'delete_params': [
+            openapi.Parameter('id', openapi.IN_QUERY, type=openapi.TYPE_STRING, required=True, description='Ruff bill product ID'),
+        ],
+    },
+    'search_ruff_bill_product': {
+        'methods': ['get', 'post'],
+        'tags': ['Ruff Bills'],
+        'get_params': [
+            openapi.Parameter('search', openapi.IN_QUERY, type=openapi.TYPE_STRING, description='Product name search query'),
+        ],
+        'post_params': [_json_body_param({'search': (openapi.TYPE_STRING, 'Product name search query')})],
+    },
 }
 
 
 def _infer_tag(path):
     """Group API endpoints into readable Swagger tags by URL path."""
     lower = path.lower()
-    if 'ruff-bills' in lower:
+    if 'ruff-bills' in lower or 'ruff_bill' in lower:
         return 'Ruff Bills'
     if any(k in lower for k in ('login', 'register', 'otp', 'password', 'logout', 'token', 'verify_user', 'role_list')):
         return 'Auth'

@@ -213,8 +213,29 @@ class dailyRevenueDate(models.Model):
         return "%s" % self.id
 
 
+class RuffBillProduct(models.Model):
+    product_name = models.CharField(max_length=100, verbose_name="product_name", null=True, blank=True)
+    product_category = models.ForeignKey(Category, related_name="ruff_bill_product_category", verbose_name="product_category", null=True, on_delete=models.CASCADE, default=None)
+    image = models.FileField(upload_to='image/ruff_bill_product', verbose_name='image', null=True, blank=True, validators=[validators.validate_file_extension_image])
+    gst_rate = models.CharField(max_length=500, verbose_name="gst_rate", null=True, blank=True)
+    HSN = models.CharField(max_length=500, verbose_name="hsn", null=True, blank=True)
+    selling_price = models.CharField(max_length=1000, verbose_name="selling_price", null=True, blank=True)
+    purchase_price = models.CharField(max_length=50, verbose_name="purchase_price", null=True, blank=True)
+    unit_of_measure = models.CharField(max_length=100, verbose_name="unit_of_measure", null=True, blank=True)
+    status = models.CharField(max_length=10, verbose_name="status", default='Active')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return "%s" % self.id
+
+
+ruffBill_product = RuffBillProduct
+
+
 class RuffBill(models.Model):
     customer = models.ForeignKey(Customer, related_name='ruff_bills', on_delete=models.CASCADE)
+    product = models.ForeignKey(RuffBillProduct, related_name='ruff_bills', null=True, blank=True, on_delete=models.SET_NULL, db_constraint=False)
     invoice_no = models.CharField(max_length=50)
     date = models.DateField()
     sub_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
@@ -230,7 +251,7 @@ class RuffBill(models.Model):
 
 class RuffBillItem(models.Model):
     ruff_bill = models.ForeignKey(RuffBill, related_name='items', on_delete=models.CASCADE)
-    product = models.ForeignKey(Product, related_name='ruff_bill_items', on_delete=models.CASCADE, db_constraint=False)
+    product = models.ForeignKey(RuffBillProduct, related_name='ruff_bill_items', on_delete=models.CASCADE, db_constraint=False)
     quantity = models.DecimalField(max_digits=10, decimal_places=2)
     rate = models.DecimalField(max_digits=12, decimal_places=2)
     amount = models.DecimalField(max_digits=12, decimal_places=2)

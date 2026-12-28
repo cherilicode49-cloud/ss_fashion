@@ -781,6 +781,16 @@ class ProductSerializer(serializers.ModelSerializer):
         # self.fields['unit_of_measure'] =  UnitSerializer(read_only=True)
         return super(ProductSerializer, self).to_representation(instance)
 
+
+class RuffBillProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = models.RuffBillProduct
+        fields = '__all__'
+
+    def to_representation(self, instance):
+        self.fields['product_category'] = CategorySerializer(read_only=True)
+        return super(RuffBillProductSerializer, self).to_representation(instance)
+
 class CustomerSerializer(serializers.ModelSerializer):
     
     class Meta:
