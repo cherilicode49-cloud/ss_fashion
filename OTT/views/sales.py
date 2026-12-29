@@ -367,16 +367,16 @@ def all_product_sale_detail(request):
         except (ValueError, TypeError):
             amount_before_tax = 0
 
-        print(
-            igst,
-            'invoice.total_igst',
-            sgst,
-            'invoice.total_sgst',
-            cgst,
-            'invoice.total_cgst',
-            amount_before_tax,
-            'amount_before_tax'
-        )
+        # print(
+        #     igst,
+        #     'invoice.total_igst',
+        #     sgst,
+        #     'invoice.total_sgst',
+        #     cgst,
+        #     'invoice.total_cgst',
+        #     amount_before_tax,
+        #     'amount_before_tax'
+        # )
 
         # -----------------------------------------------------
         # TOTAL PRICE

@@ -50,6 +50,7 @@ _RUFF_BILL_BODY = _json_body_param(
         'productId': (openapi.TYPE_STRING, 'Optional RuffBillProduct ID (defaults to first item product)'),
         'invoiceNo': (openapi.TYPE_STRING, 'Invoice number (e.g. "RB-001")'),
         'date': (openapi.TYPE_STRING, 'Date in YYYY-MM-DD format'),
+        'gstAmount': (openapi.TYPE_NUMBER, 'Optional custom GST amount (>= 0). Defaults to 18% of subTotal when omitted.'),
         'items': openapi.Schema(
             type=openapi.TYPE_ARRAY,
             description='1 to 40 line items',
@@ -383,6 +384,7 @@ VIEW_SWAGGER_SPECS = {
         'tags': ['Ruff Bills'],
         'post_params': [_json_body_param({
             'items': _RUFF_BILL_BODY.schema.properties['items'],
+            'gstAmount': (openapi.TYPE_NUMBER, 'Optional custom GST amount (>= 0). Defaults to 18% of subTotal when omitted.'),
         }, required=['items'])],
     },
     'ruff_bill_product_create': {

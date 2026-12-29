@@ -39,7 +39,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         return user
 
     def update(self,instance ,validated_data):
-        print('42287722')
+        # print('42287722')
         username = validated_data.get('username')
         email = validated_data.get('email')
         password = validated_data.get('password')
@@ -300,15 +300,15 @@ class LoginSerializer(serializers.Serializer):
 
         now = datetime.now()
         current_time = now.strftime("%Y-%m-%d %H:%M:%S")
-        print(username, 'afkasg')
+        # print(username, 'afkasg')
         if username.isdigit():
             
             check_user = User.objects.filter(username= username).count()
-            print(check_user, 'Cheriuser')
+            # print(check_user, 'Cheriuser')
             if check_user == 1:
                 get_email = User.objects.filter(username= username).values_list('email', flat=True)[0]
                 check_email = models.UserDetail.objects.filter(email = get_email, isActive = 'true').count()
-                print(get_email,check_email)
+                # print(get_email,check_email)
                 if check_email == 1:
                     check_user_status = models.UserDetail.objects.filter(email=get_email, status = 'Active').count()
                     if check_user_status == 1:
@@ -333,7 +333,7 @@ class LoginSerializer(serializers.Serializer):
                                                         username=username, password=password)
                             
                                 if not user:
-                                    print('12354646')    
+                                    # print('12354646')    
                                     attrs['wrong_password'] = 'wrong_password'
                                     return attrs
                                 attrs['user'] = user
@@ -356,11 +356,11 @@ class LoginSerializer(serializers.Serializer):
                                     user.lastLoginDate = current_time
                                     user.save()
                                 if not user:
-                                    print(False, 'adfadfadf')
+                                    # print(False, 'adfadfadf')
                                     attrs['wrong_password'] = 'wrong_password'
                                     return attrs
                             else:
-                                print('fakafgkjg, False')
+                                # print('fakafgkjg, False')
                                 msg = 'Both "username" and "password" are required.'
                                 raise serializers.ValidationError(msg, code='authorization')
                             attrs['user'] = user
@@ -372,7 +372,7 @@ class LoginSerializer(serializers.Serializer):
                     attrs['not_verify'] = 'not_verify'
                     return attrs     
         else:
-            print('False CHeril')
+            # print('False CHeril')
             check_email = models.UserDetail.objects.filter(email = username, isActive = 'true').count()
             if check_email == 1:
                 check_user_status = models.UserDetail.objects.filter(email = username, status= 'Active').count()
@@ -380,8 +380,8 @@ class LoginSerializer(serializers.Serializer):
                     get_user_id = models.UserDetail.objects.filter(email = username).values_list('id', flat= True)
                     for user_id in get_user_id:
                         user_id = user_id
-                    print(username , 'Get yusername')
-                    print(user_id, 'user_id')
+                    # print(username , 'Get yusername')
+                    # print(user_id, 'user_id')
                     device_check = models.Login.objects.filter(deviceId = deviceId, deviceType = deviceType, user = user_id).count()    
                     
                     if device_check == 0:
@@ -416,9 +416,9 @@ class LoginSerializer(serializers.Serializer):
                             user = authenticate(request=self.context.get('request'),
                                                 username=username, password=password)
                             if user:
-                                print(True, 'Shagi chi')
+                                # print(True, 'Shagi chi')
                                 get_id = models.Login.objects.filter(deviceId = deviceId, deviceType = deviceType, user = user_id).values_list('id', flat=True)[0]
-                                print(get_id, 'afsfasfkj')
+                                # print(get_id, 'afsfasfkj')
                                 login = models.Login.objects.get(id = get_id)
                                 login.last_used = current_time
                                 login.save()
@@ -500,12 +500,12 @@ class SocialLoginSerializer(serializers.Serializer):
         user_id = models.UserDetail.objects.filter(email = email).values_list('id', flat= True)[0]
 
         device_check = models.Login.objects.filter(deviceId = deviceId, deviceType = deviceType, user = user_id).count()
-        print(device_check, 'device_check ')
+        # print(device_check, 'device_check ')
         if device_check == 0:
 
             device_count = models.Login.objects.filter(user = user_id).count()
             if device_count < 4:   
-                print("Hello CHeril")     
+                # print("Hello CHeril")     
                 login_create = models.Login.objects.create(
                     countryCode = countryCode,
                     deviceId = deviceId,
@@ -528,7 +528,7 @@ class SocialLoginSerializer(serializers.Serializer):
         else:
             if email:
                 check_user = models.UserDetail.objects.filter(email = email, deviceId = deviceId, deviceType = deviceType,socialType= socialType,social_token= social_token).count()
-                print(check_user, '123746574')
+                # print(check_user, '123746574')
 
                 if check_user == 1:
                     get_id = models.UserDetail.objects.filter(email = email, deviceId = deviceId, deviceType = deviceType,socialType= socialType).values_list('id', flat=True)[0]
@@ -630,9 +630,9 @@ class ChangePasswordSerializer(serializers.Serializer):
         if not username.isdigit():
             email = username
             get_username_count = User.objects.filter(email = email).count()
-            print(type(get_username_count), 'get_username_count')
+       #      print(type(get_username_count), 'get_username_count')
             if get_username_count == int(1):
-                print(True, 'hlljhdf')
+         #        print(True, 'hlljhdf')
                 get_username = User.objects.filter(email = email).values_list('username', flat=True)[0]
                 username = get_username
             else:
@@ -686,7 +686,7 @@ class WebLoginSerializer(serializers.Serializer):
     
     def validate(self, attrs):
         username = attrs.get('username')
-        print(username, 'afsjaksfh,')
+   #      print(username, 'afsjaksfh,')
         password = attrs.get('password')
         
         if username.isdigit() == True:
@@ -714,13 +714,13 @@ class WebLoginSerializer(serializers.Serializer):
                 raise serializers.ValidationError(msg, code='authorization')
 
         else:
-            print('Code us ')
+     #        print('Code us ')
             get_customer_id = models.Role.objects.filter(roleName = 'Customer').values_list('id', flat=True)[0]
             
             get_username = User.objects.filter(email = username).values_list('username', flat=True)[0]
             get_user_role_id = models.UserDetail.objects.filter(email = username).values_list('userType', flat=True)[0]
             if get_customer_id != get_user_role_id:
-                print('True condtion in cusotmer')
+   #              print('True condtion in cusotmer')
                 if username and password:
                     # Try to authenticate the user using Django auth framework.
                     user = authenticate(request=self.context.get('request'),
@@ -729,11 +729,11 @@ class WebLoginSerializer(serializers.Serializer):
                         # If we don't have a regular user, raise a ValidationError
                         # msg = 'Access denied: wrong username or password.'
                         
-                        print(True)
+              #           print(True)
                         attrs['wrong_data'] = 'user'
                         return attrs
                     else:
-                        print('Username password true')
+          #               print('Username password true')
                         attrs['user'] = user
                         return attrs
 
@@ -750,7 +750,7 @@ class WebLoginSerializer(serializers.Serializer):
                 attrs['user'] = user
                 return attrs
             else:
-                print('Check')
+      #           print('Check')
                 attrs['invalid'] = 'invalid'
                 return attrs
 

@@ -171,10 +171,10 @@ def customer_create(request):
         delivery_address = request.POST.get('delivery_address')
         delivery_pincode = request.POST.get('delivery_pincode')
 
-        print(
-            request.POST,
-            'request.POST'
-        )
+      #   print(
+     #        request.POST,
+    #         'request.POST'
+   #      )
 
         # ==========================================
         # EMAIL / MOBILE ARE OPTIONAL
@@ -220,10 +220,10 @@ def customer_create(request):
             'created_by': created_by
         }
 
-        print(
-            python_data,
-            'python data'
-        )
+        # print(
+        #     python_data,
+        #     'python data'
+        # )
 
         # ==========================================
         # VALIDATE
@@ -235,10 +235,10 @@ def customer_create(request):
 
         if not serializer.is_valid():
 
-            print(
-                serializer.errors,
-                'Check Error'
-            )
+            # print(
+            #     serializer.errors,
+            #     'Check Error'
+            # )
 
             return JsonResponse({
                 'status': 'Failed',
@@ -288,9 +288,9 @@ def customer_create(request):
             created_by_id=created_by
         )
 
-        print(
-            "Customer created successfully"
-        )
+        # print(
+        #     "Customer created successfully"
+        # )
 
         # ==========================================
         # RESPONSE
@@ -314,11 +314,11 @@ def customer_create(request):
 
     except Exception as e:
 
-        print(
-            "Customer create error:",
-            str(e),
-            flush=True
-        )
+        # print(
+        #     "Customer create error:",
+        #     str(e),
+        #     flush=True
+        # )
 
         return JsonResponse({
 
@@ -499,11 +499,11 @@ def customer_update(request):
 
     except Exception as e:
 
-        print(
-            "Customer update error:",
-            str(e),
-            flush=True
-        )
+        # print(
+        #     "Customer update error:",
+        #     str(e),
+        #     flush=True
+        # )
 
         return JsonResponse({
             'message': 'Customer update failed',

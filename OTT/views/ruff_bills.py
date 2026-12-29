@@ -43,6 +43,17 @@ def _parse_positive_decimal(value, field_name):
     return parsed
 
 
+def _parse_non_negative_decimal(value, field_name):
+    """Parse a non-negative Decimal value (>= 0) or raise ValueError."""
+    try:
+        parsed = Decimal(str(value).strip())
+    except (InvalidOperation, ValueError):
+        raise ValueError(f'{field_name} must be a valid number.')
+    if parsed < 0:
+        raise ValueError(f'{field_name} must be 0 or greater.')
+    return parsed
+
+
 def _parse_date_str(value, field_name):
     """Parse a YYYY-MM-DD date string or raise ValueError."""
     if not value or not isinstance(value, str):
@@ -85,6 +96,7 @@ def _serialize_ruff_bill_summary(bill):
         'productName': bill.product.product_name or '' if bill.product else '',
         'itemCount': item_count,
         'gstRate': _format_number(bill.gst_rate),
+        'gstAmount': _format_number(bill.gst_amount),
         'grandTotal': _format_number(bill.grand_total),
     }
 
@@ -116,10 +128,17 @@ def _serialize_ruff_bill_detail(bill):
     }
 
 
-def _calculate_items_and_totals(raw_items):
+def _calculate_items_and_totals(raw_items, custom_gst_amount=None):
     """Validate items list (1..40) and compute line amounts, subTotal, gstAmount, and grandTotal."""
     if not isinstance(raw_items, list) or not (1 <= len(raw_items) <= 40):
         return None, ('items must contain between 1 and 40 entries.', 400)
+
+    parsed_custom_gst = None
+    if custom_gst_amount not in (None, ''):
+        try:
+            parsed_custom_gst = _parse_non_negative_decimal(custom_gst_amount, 'gstAmount')
+        except ValueError as exc:
+            return None, (str(exc), 400)
 
     computed_items = []
     sub_total = Decimal('0.00')
@@ -145,12 +164,21 @@ def _calculate_items_and_totals(raw_items):
         })
 
     sub_total = sub_total.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
-    gst_amount = (sub_total * GST_RATE / Decimal('100')).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+    if parsed_custom_gst is not None:
+        gst_amount = parsed_custom_gst.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+        gst_rate = (
+            (gst_amount * Decimal('100') / sub_total).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+            if sub_total > 0
+            else Decimal('0.00')
+        )
+    else:
+        gst_rate = GST_RATE
+        gst_amount = (sub_total * GST_RATE / Decimal('100')).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
     grand_total = (sub_total + gst_amount).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
     return {
         'items': computed_items,
         'sub_total': sub_total,
-        'gst_rate': GST_RATE,
+        'gst_rate': gst_rate,
         'gst_amount': gst_amount,
         'grand_total': grand_total,
     }, None
@@ -183,7 +211,10 @@ def _validate_and_save_ruff_bill(data, bill=None):
     except ValueError as exc:
         return None, (str(exc), 400)
 
-    calc, error = _calculate_items_and_totals(data.get('items'))
+    calc, error = _calculate_items_and_totals(
+        data.get('items'),
+        custom_gst_amount=data.get('gstAmount'),
+    )
     if error:
         return None, error
 
@@ -213,6 +244,7 @@ def _validate_and_save_ruff_bill(data, bill=None):
         header_product = prepared_items[0][0]
 
     sub_total = calc['sub_total']
+    gst_rate = calc['gst_rate']
     gst_amount = calc['gst_amount']
     grand_total = calc['grand_total']
 
@@ -224,7 +256,7 @@ def _validate_and_save_ruff_bill(data, bill=None):
                 invoice_no=invoice_no,
                 date=bill_date,
                 sub_total=sub_total,
-                gst_rate=GST_RATE,
+                gst_rate=gst_rate,
                 gst_amount=gst_amount,
                 grand_total=grand_total,
             )
@@ -234,7 +266,7 @@ def _validate_and_save_ruff_bill(data, bill=None):
             bill.invoice_no = invoice_no
             bill.date = bill_date
             bill.sub_total = sub_total
-            bill.gst_rate = GST_RATE
+            bill.gst_rate = gst_rate
             bill.gst_amount = gst_amount
             bill.grand_total = grand_total
             bill.save()
@@ -541,7 +573,7 @@ def search_ruff_bill_product(request):
 
 @csrf_exempt
 def ruff_bill_calculate(request):
-    """POST: calculate line amounts, subTotal, 18% GST, and grandTotal without saving."""
+    """POST: calculate line amounts, subTotal, GST (18% default or custom gstAmount), and grandTotal without saving."""
     if request.method != 'POST':
         return JsonResponse({'message': 'Method not allowed.'}, status=405)
 
@@ -553,7 +585,10 @@ def ruff_bill_calculate(request):
     if not isinstance(payload, dict):
         return JsonResponse({'message': 'Invalid JSON payload.'}, status=400)
 
-    calc, error = _calculate_items_and_totals(payload.get('items'))
+    calc, error = _calculate_items_and_totals(
+        payload.get('items'),
+        custom_gst_amount=payload.get('gstAmount'),
+    )
     if error:
         msg, status_code = error
         return JsonResponse({'message': msg}, status=status_code)

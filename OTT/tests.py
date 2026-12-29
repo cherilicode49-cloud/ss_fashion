@@ -204,6 +204,69 @@ class RuffBillApiTests(TestCase):
         self.assertEqual(updated['gstAmount'], 1980)
         self.assertEqual(updated['grandTotal'], 12980)
 
+    def test_create_edit_detail_and_list_ruff_bill_with_custom_gst_amount(self):
+        create_payload = {
+            'customerId': str(self.customer.id),
+            'invoiceNo': 'RB-CUSTOM-1',
+            'date': '2026-12-20',
+            'gstAmount': 500,
+            'items': [
+                {'productId': str(self.product.id), 'quantity': 10, 'rate': 200},
+            ],
+        }
+        create_resp = self.client.post(
+            '/ruff-bills/',
+            data=json.dumps(create_payload),
+            content_type='application/json',
+        )
+        self.assertEqual(create_resp.status_code, 201)
+        created = create_resp.json()
+        bill_id = created['id']
+        self.assertEqual(created['subTotal'], 2000)
+        self.assertEqual(created['gstRate'], 25)
+        self.assertEqual(created['gstAmount'], 500)
+        self.assertEqual(created['grandTotal'], 2500)
+
+        list_resp = self.client.get('/ruff-bills/?search=RB-CUSTOM-1')
+        self.assertEqual(list_resp.status_code, 200)
+        self.assertEqual(len(list_resp.json()), 1)
+        self.assertEqual(list_resp.json()[0]['gstAmount'], 500)
+        self.assertEqual(list_resp.json()[0]['gstRate'], 25)
+        self.assertEqual(list_resp.json()[0]['grandTotal'], 2500)
+
+        detail_resp = self.client.get(f'/ruff-bills/{bill_id}/')
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertEqual(detail_resp.json()['gstAmount'], 500)
+        self.assertEqual(detail_resp.json()['grandTotal'], 2500)
+
+        edit_payload = {
+            'customerId': str(self.customer.id),
+            'invoiceNo': 'RB-CUSTOM-1',
+            'date': '2026-12-20',
+            'gstAmount': 0,
+            'items': [
+                {'productId': str(self.product.id), 'quantity': 10, 'rate': 200},
+            ],
+        }
+        edit_resp = self.client.put(
+            f'/api/ruff-bills/{bill_id}',
+            data=json.dumps(edit_payload),
+            content_type='application/json',
+        )
+        self.assertEqual(edit_resp.status_code, 200)
+        edited = edit_resp.json()
+        self.assertEqual(edited['subTotal'], 2000)
+        self.assertEqual(edited['gstRate'], 0)
+        self.assertEqual(edited['gstAmount'], 0)
+        self.assertEqual(edited['grandTotal'], 2000)
+
+        bad_resp = self.client.put(
+            f'/api/ruff-bills/{bill_id}',
+            data=json.dumps({**edit_payload, 'gstAmount': -10}),
+            content_type='application/json',
+        )
+        self.assertEqual(bad_resp.status_code, 400)
+
     def test_validation_rejects_empty_items_and_non_positive_values(self):
         bad_empty = {
             'customerId': str(self.customer.id),
@@ -253,6 +316,40 @@ class RuffBillApiTests(TestCase):
             'grandTotal': 6962,
         })
 
+    def test_calculate_ruff_bill_totals_with_custom_gst_amount(self):
+        payload = {
+            'items': [
+                {'productId': 'prod-1', 'quantity': 10, 'rate': 450},
+                {'productId': 'prod-2', 'quantity': 5, 'rate': 280},
+            ],
+            'gstAmount': 590,
+        }
+        resp = self.client.post('/ruff-bills/calculate', data=json.dumps(payload), content_type='application/json')
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {
+            'items': [
+                {'productId': 'prod-1', 'quantity': 10, 'rate': 450, 'amount': 4500},
+                {'productId': 'prod-2', 'quantity': 5, 'rate': 280, 'amount': 1400},
+            ],
+            'subTotal': 5900,
+            'gstRate': 10,
+            'gstAmount': 590,
+            'grandTotal': 6490,
+        })
+
+        zero_gst_resp = self.client.post(
+            '/ruff-bills/calculate',
+            data=json.dumps({
+                'items': [{'productId': 'prod-1', 'quantity': 2, 'rate': 100}],
+                'gstAmount': 0,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(zero_gst_resp.status_code, 200)
+        self.assertEqual(zero_gst_resp.json()['gstRate'], 0)
+        self.assertEqual(zero_gst_resp.json()['gstAmount'], 0)
+        self.assertEqual(zero_gst_resp.json()['grandTotal'], 200)
+
     def test_calculate_ruff_bill_validation(self):
         for bad_items in (
             [],
@@ -263,6 +360,17 @@ class RuffBillApiTests(TestCase):
             resp = self.client.post(
                 '/ruff-bills/calculate',
                 data=json.dumps({'items': bad_items}),
+                content_type='application/json',
+            )
+            self.assertEqual(resp.status_code, 400)
+
+        for bad_gst in (-1, 'abc', True):
+            resp = self.client.post(
+                '/ruff-bills/calculate',
+                data=json.dumps({
+                    'items': [{'productId': 'prod-1', 'quantity': 1, 'rate': 100}],
+                    'gstAmount': bad_gst,
+                }),
                 content_type='application/json',
             )
             self.assertEqual(resp.status_code, 400)
